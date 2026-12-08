@@ -464,9 +464,10 @@ const jsonLd = JSON.stringify([blogPosting, breadcrumbList]);
   // 단계 도식은 <img>가 아니라 인라인 <svg>라 위 선택자에 걸리지 않는다. 별도 바인딩으로
   // 덧붙인다 — 여기서 실패해도 위 .prose img 바인딩은 이미 끝나 있어 영향이 없다.
   try {
-    // 직접 자식만 선택한다. 이후 컨트롤 요소가 figure 안에 들어가 SVG 아이콘을 가질 수
-    // 있는데, 자손 선택자로는 그 아이콘까지 라이트박스에 바인드되어 버튼 클릭이 줌을 연다.
-    document.querySelectorAll('.svg-steps > svg').forEach((el) => bindLightbox(el, true));
+    // 판 상자(rehypeFigurePlate)의 직접 자식만 선택한다. 단계 버튼도 같은 판 상자 안에
+    // 들어가 SVG 아이콘을 가질 수 있는데, 자손 선택자로는 그 아이콘까지 라이트박스에
+    // 바인드되어 버튼 클릭이 줌을 연다.
+    document.querySelectorAll('.svg-steps .post-figure-plate > svg').forEach((el) => bindLightbox(el, true));
   } catch {
     // 무시: 단계 도식의 확대만 빠지고, 나머지 이미지의 라이트박스는 정상 동작한다
   }
@@ -595,11 +596,13 @@ const jsonLd = JSON.stringify([blogPosting, breadcrumbList]);
     status.setAttribute('aria-atomic', 'true');
     status.append(counter, label);
     controls.append(prev, status, next);
-    // figcaption은 HTML 콘텐츠 모델상 figure의 첫 또는 마지막 자식이어야 한다.
-    // 컨트롤을 append하면 svg, figcaption, div 순으로 figcaption이 중간 자식이 된다.
-    // figcaption 앞에 넣어 컨트롤이 도식 바로 아래, figcaption보다 앞에 오게 한다.
-    // figcaption이 없으면 insertBefore(node, null)은 appendChild와 같이 동작해 안전하다.
-    fig.insertBefore(controls, fig.querySelector('figcaption'));
+    // 컨트롤은 도식과 같은 어두운 판 상자(rehypeFigurePlate) 안, 도식 바로 아래에 둔다.
+    // 캡션은 판 상자 밖 종이 위에 있으므로 판 상자 끝에 붙이면 도식 → 컨트롤 → (판 밖) 캡션
+    // 순서가 된다. 판 상자가 없으면(플러그인이 빠진 경우) 예전처럼 figcaption 앞에 넣는다 —
+    // figcaption은 HTML 콘텐츠 모델상 figure의 첫 또는 마지막 자식이어야 하기 때문이다.
+    const plate = fig.querySelector(':scope > .post-figure-plate');
+    if (plate) plate.appendChild(controls);
+    else fig.insertBefore(controls, fig.querySelector('figcaption'));
 
     let at = 1;
     const render = () => {
