@@ -5,6 +5,7 @@ import katex from 'katex';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import { rehypeSvgSteps } from './src/plugins/rehype-svg-steps.mjs';
 import { rehypeSvgLabs } from './src/plugins/rehype-svg-labs.mjs';
+import { rehypeFigurePlate } from './src/plugins/rehype-figure-plate.mjs';
 
 const BLOG_POST_PATH = /^\/blog\/[^/]+\/?$/;
 
@@ -123,7 +124,7 @@ export default defineConfig({
   ],
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeCalloutMath, rehypeKatex, rehypeLazyImages, rehypeFigureCaption, rehypeSvgSteps, rehypeSvgLabs],
+    rehypePlugins: [rehypeCalloutMath, rehypeKatex, rehypeLazyImages, rehypeFigureCaption, rehypeSvgSteps, rehypeSvgLabs, rehypeFigurePlate],
     shikiConfig: {
       themes: {
         light: 'github-light',
