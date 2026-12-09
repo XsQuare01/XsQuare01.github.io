@@ -38,9 +38,11 @@
   /* 도식 181개가 자기 배경으로 #0f1117을 칠한다. 판이 #15171c였을 때는 도판마다
      옅은 안쪽 패널이 한 겹 더 보였다(대비 1.1:1). 도식 쪽을 밝히면 그 안의 색이
      모두 이 값 위에서 골라진 것이라 181개의 내부 대비가 흔들리므로, 판을 도식에
-     맞춘다. 영향받는 곳은 .prose pre · .astro-code · .post-figure 셋이며, 그 셋뿐이다 —
+     맞춘다. 영향받는 곳은 .prose pre · .astro-code · .post-figure-plate 셋이며, 그 셋뿐이다 —
      브라우저 크롬(theme-color)은 페이지 표면인 --paper를 따르고 이 값과 무관하다. */
   --term-bg: #0f1117;
+  /* 어두운 판의 테두리. 코드 블록과 도판이 같은 값을 따로 적던 것을 묶었다 (#82). */
+  --term-border: #23262e;
   --term-fg: #cdd3cc;
   --term-dim: #6a7069;
   --term-green: #6fc07a;
@@ -537,11 +539,12 @@ article .prose h2 {
   font-family: var(--font-mono);
   font-size: 0.84rem;
   line-height: 1.7;
-  border-radius: 8px;
+  /* 모서리 · 여백 · 테두리는 도판의 판(.post-figure-plate)과 같은 값을 쓴다 (#82). */
+  border-radius: 4px;
   padding: 1rem 1.1rem;
-  margin: 1.6rem 0;
+  margin: 1.8rem 0;
   overflow-x: auto;
-  border: 1px solid #23262e;
+  border: 1px solid var(--term-border);
   position: relative;
 }
 .prose pre code {
@@ -560,13 +563,20 @@ article .prose h2 {
   background-color: var(--term-bg) !important;
 }
 .prose hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+/* 도판은 판과 캡션 두 층이다. figure는 본문과의 간격만 갖고, 어두운 판은 안쪽 판 상자
+   (rehypeFigurePlate가 만든다)가 진다. 캡션은 판 아래 종이 위에 놓인다. 판의 모서리 ·
+   여백 · 테두리는 코드 블록(.prose pre)과 같은 값이다 (#82). */
 .post-figure {
   margin: 1.8rem 0;
-  background: var(--term-bg);
-  border: 1px solid #23262e;
-  border-radius: 10px;
-  padding: 1rem 1rem 0.5rem;
 }
+.post-figure-plate {
+  background: var(--term-bg);
+  border: 1px solid var(--term-border);
+  border-radius: 4px;
+  padding: 1rem 1.1rem;
+}
+/* 도식이 판과 같은 색 배경을 칠하므로 판 안 그림의 모서리는 보이지 않는다. 0으로 둔다. */
+.post-figure-plate img { border-radius: 0; }
 
 /* SVG 단계 재생기 — .svg-steps는 wrapper가 아니라 figure 자신이다 */
 /* 인라인된 svg는 .prose img의 max-width 규칙이 적용되지 않고(태그가 다르다), 기본이
@@ -577,10 +587,11 @@ article .prose h2 {
   display: none;
   align-items: center;
   gap: 0.75rem;
-  margin: 0.5rem 0 0.5rem;
+  /* 버튼은 판 상자 안 맨 끝에 붙는다. 아래 여백은 판의 안쪽 여백이 맡는다. */
+  margin: 0.5rem 0 0;
   font-size: 0.875rem;
-  /* figure는 --term-bg 어두운 판이다. 본문 글자색(--ink)을 물려받으면 판에 묻히므로
-     이 표면의 짝인 --term-fg를 쓴다(506~507행과 같은 규약). */
+  /* 판 상자는 --term-bg 어두운 판이다. 본문 글자색(--ink)을 물려받으면 판에 묻히므로
+     이 표면의 짝인 --term-fg를 쓴다(.prose pre와 같은 규약). */
   color: var(--term-fg);
 }
 .svg-steps.is-live .step-controls { display: flex; }
@@ -657,12 +668,14 @@ article .prose h2 {
 }
 
 .prose img { max-width: 100%; display: block; margin: 0 auto; border-radius: 4px; cursor: zoom-in; }
+/* 캡션은 판 아래 종이 위에 놓인다. 종이 위에서 --ink-faint는 대비가 3.2:1로 작은 글자
+   기준(4.5:1)에 못 미치므로 --ink-soft(6.8:1)를 쓴다 (#82). */
 .prose figcaption {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--ink-faint);
-  text-align: center;
-  margin-top: 0.7rem;
+  color: var(--ink-soft);
+  text-align: left;
+  margin-top: 0.6rem;
   line-height: 1.5;
 }
 

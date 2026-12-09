@@ -1,5 +1,6 @@
-/* The static image is visible until the module has fully initialized. */
-.svg-lab.is-live > .lab-static { display: none; }
+/* The static image is visible until the module has fully initialized.
+   It sits inside the figure's dark plate box (rehypeFigurePlate, #82). */
+.svg-lab.is-live .post-figure-plate > .lab-static { display: none; }
 .svg-lab .lab-live[hidden] { display: none; }
 .svg-lab svg { display: block; width: 100%; height: auto; max-width: 32rem; margin: 0 auto; }
 .svg-lab [data-point] { cursor: grab; touch-action: none; }
@@ -37,7 +38,7 @@
 @media print {
   .svg-lab { break-inside: avoid; }
   .svg-lab .lab-live { display: none !important; }
-  .svg-lab.is-live > .lab-static { display: block !important; }
+  .svg-lab.is-live .post-figure-plate > .lab-static { display: block !important; }
 }
 
 /* Preserve presentation attributes for the static fallback. */
